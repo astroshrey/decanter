@@ -1,4 +1,5 @@
 output_dir = "hrccs_output/star096b"
+show_progress = true
 
 [input]
 decanter_dir = "../outputs/decanter_wavecal/star096b"
