@@ -1,0 +1,51 @@
+output_dir = "hrccs_output/star025b"
+show_progress = true
+
+[input]
+decanter_dir = "../outputs/decanter_hrccs_inputs/star025b"
+
+[system]
+# Made-up numbers: put in those of your planet.
+# From the literature, matching the local STAR-025b notebook.
+planet_name = "STAR-025 b"
+period_days = 3.0
+transit_midpoint_bjd_tdb = 2459000.5
+transit_duration_hours = 2.5
+expected_kp_kms = 150.0
+ra_deg = 180.0
+dec_deg = -30.0
+stellar_rv_kms = -10.0
+stellar_radius_rsun = 1.0
+planet_radius_rjup = 1.0
+planet_mass_mjup = 1.0
+equilibrium_temperature_k = 1500.0
+metallicity_dex = 0.0
+
+[atmosphere]
+# Start with H2O; add supported HITRAN molecules or Kurucz atomic species.
+species = ["H2O"]
+cloud_top_pressure_bar = 0.03
+cache_dir = "~/.cache/decanter/hrccs"
+
+[reduction]
+analysis_mode = "notebook"
+telluric_threshold = 0.90
+telluric_mask_scope = "in_transit"
+ccf_lsf_margin_widths = 3.0
+template_signal = "absolute_depth"
+order_combination = "equal"
+svd_components = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[search]
+kp_step_kms = 2.0
+vsys_step_kms = 2.0
+local_kp_half_width_kms = 30.0
+local_vsys_half_width_kms = 15.0
+
+[injection]
+null_realizations = 5
+
+[plots]
+enabled = true
+orders_per_page = 5
+formats = ["pdf", "png"]
