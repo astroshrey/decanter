@@ -1,0 +1,51 @@
+output_dir = "../outputs/hrccs_validation/star57b_pipeline"
+show_progress = true
+
+[input]
+decanter_dir = "../outputs/decanter_validation/star57b"
+
+[system]
+# Made-up numbers: put in those of your planet.
+planet_name = "STAR-57 b"
+period_days = 3.0
+transit_midpoint_bjd_tdb = 2459000.5
+transit_duration_hours = 2.5
+expected_kp_kms = 150.0
+ra_deg = 180.0
+dec_deg = -30.0
+stellar_rv_kms = -10.0
+stellar_radius_rsun = 1.0
+planet_radius_rjup = 1.0
+planet_mass_mjup = 1.0
+equilibrium_temperature_k = 1500.0
+metallicity_dex = 0.0
+
+[atmosphere]
+species = ["H2O"]
+cloud_top_pressure_bar = 0.03
+cache_dir = "~/.cache/decanter/hrccs"
+
+[reduction]
+telluric_threshold = 0.50
+svd_components = [10]
+
+[search]
+rv_min_kms = -140.0
+rv_max_kms = 140.0
+rv_step_kms = 2.0
+kp_min_kms = 0.0
+kp_max_kms = 250.0
+kp_step_kms = 2.0
+vsys_min_kms = -80.0
+vsys_max_kms = 60.0
+vsys_step_kms = 2.0
+local_kp_half_width_kms = 40.0
+local_vsys_half_width_kms = 25.0
+
+[injection]
+null_realizations = 5
+
+[plots]
+enabled = true
+orders_per_page = 5
+formats = ["pdf", "png"]
