@@ -26,7 +26,13 @@ cloud_top_pressure_bar = 0.03
 cache_dir = "~/.cache/decanter/hrccs"
 
 [reduction]
+# Notebook-compatible downstream analysis is the pipeline default.
+analysis_mode = "notebook"
 telluric_threshold = 0.90
+telluric_mask_scope = "in_transit"
+ccf_lsf_margin_widths = 3.0
+template_signal = "absolute_depth"
+order_combination = "equal"
 svd_components = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [search]
