@@ -22,11 +22,18 @@ metallicity_dex = 0.0
 
 [atmosphere]
 species = ["H2O"]
-cloud_top_pressure_bar = 0.03
+n_layers = 100
+pressure_bottom_bar = 100.0
 cache_dir = "~/.cache/decanter/hrccs"
 
 [reduction]
+analysis_mode = "notebook"
 telluric_threshold = 0.50
+telluric_mask_scope = "in_transit"
+edge_trim_pixels = 0
+ccf_lsf_margin_widths = 3.0
+template_signal = "absolute_depth"
+order_combination = "equal"
 svd_components = [10]
 
 [search]

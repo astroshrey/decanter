@@ -160,5 +160,22 @@ decanter-hrccs examples/hrccs/star57b.toml
 decanter-hrccs examples/hrccs/star059b.toml
 ```
 
+The STAR-57b notebook-matching validation profile is also included:
+
+```bash
+decanter-hrccs examples/hrccs/star57b_matched_validation.toml
+python scripts/compare_hrccs_notebook_reference.py \
+    examples/hrccs/star57b_matched_validation.toml
+```
+
+Its `[reduction] analysis_mode = "notebook"` path uses the conventions of the
+minimal-processing reference notebook: linear uncentered SVD of the flux cube,
+an exact SVD refit of the template injected multiplicatively into the low-rank
+scaling cube, fixed-interior Pearson CCFs, and equal-order summation. The
+`absolute_depth` template includes the wavelength-dependent continuum opacity;
+the SVD removes its constant component. The earlier packaged prototype remains
+available as `analysis_mode = "projected_log"` with `template_signal =
+"differential"` and `order_combination = "information"`.
+
 `decanter.combine(series)` detects the per-exposure physical WCS differences
 and resamples onto the first reduction's corrected grid before stacking.
