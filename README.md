@@ -98,21 +98,12 @@ still run, but no telluric pixels are masked.
 
 The production atmosphere backend is ExoJAX. Molecular opacity uses HITRAN
 when the species is supported there and otherwise resolves an ExoMol line
-list. FeH and CrH default to the same MoLLIST isotopologues used by the
-STAR-025b notebook. Atomic species use Kurucz, and FastChem supplies
-equilibrium abundances. The raw-data directory does not need any of these
-databases. First use announces downloads into `atmosphere.cache_dir`. The
+list. Atomic species use Kurucz, and FastChem supplies
+equilibrium abundances. First use downloads into `atmosphere.cache_dir`. The
 optional `atmosphere.hitran_dir`, `atmosphere.exomol_dir`,
 `atmosphere.cia_dir`, and `atmosphere.kurucz_dir` fields point to existing
 shared caches. Database selection and ExoMol datasets can be overridden:
 
-```toml
-[atmosphere]
-species = ["H2O", "CrH", "FeH", "TiO"]
-opacity_databases = { H2O = "hitran", TiO = "exomol" }
-exomol_datasets = { CrH = "52Cr-1H/MoLLIST", FeH = "56Fe-1H/MoLLIST" }
-# exomol_dir = "/optional/shared/exomol/cache"
-```
 
 For each species, the pipeline constructs one wide atmospheric model spanning
 all retained orders, convolves it with the mode-specific Gaussian instrument
@@ -133,7 +124,11 @@ The searched SVD rank is selected by the largest map S/N inside the configured
 local window around the expected planet location. The exact expected-cell value
 and unrestricted global maximum are also recorded, but do not select the rank.
 The injection recovery and every null realization then use that fixed
-observed-data-selected rank; they do not repeat the component search.
+observed-data-selected rank.
+For the false-alarm probability, each null realization contributes the global
+maximum over its full configured Kp--Vsys map. That global null distribution is
+compared with the observed local peak, accounting for noise peaks anywhere in
+the searched map rather than only inside the expected-planet window.
 Test configurations default to five null realizations. Increase or decrease
 this with `injection.null_realizations` in the TOML file.
 Progress bars are enabled by default for template construction, SVD-rank
@@ -158,101 +153,3 @@ decanter-hrccs examples/hrccs/star096b.toml
 decanter-hrccs examples/hrccs/star57b.toml
 decanter-hrccs examples/hrccs/star059b.toml
 ```
-
-### Fresh reductions to HRCCS: STAR-096b (two nights) and STAR-025b
-
-Yes: begin from the raw frames for each observing sequence, let `reduce.py`
-apply the original Decanter/WARP extraction and alignment followed by physical
-wavecal, and then run `decanter-hrccs` on that sequence's output directory.
-Treat separate nights as separate reductions and separate HRCCS analyses. Do
-not concatenate the two STAR-096b nights before wavelength calibration or SVD;
-their instrumental drift, telluric spectrum, noise, and optimal SVD rank are
-night-specific.
-
-From the Decanter repository root, the current local data layout can be reduced
-with:
-
-```bash
-# STAR-096b, take 1 (HIRES-Y -> auto selects hybrid_refit)
-python reduce.py \
-  --frames ../STAR096 \
-  --listfile ../STAR096/STAR096.txt \
-  --calib ../STAR096/2025_08_06/calibration_LCO25b_setting2_HIRES-Y100 \
-  --out ../outputs/decanter_hrccs_inputs/star096b_take1 \
-  --jobs 8 \
-  --wavecal auto \
-  --diagnostic-pdf
-
-# STAR-096b, take 2 (HIRES-Y -> auto selects hybrid_refit)
-python reduce.py \
-  --frames ../STAR096_take2 \
-  --listfile ../STAR096_take2/STAR096_take2.txt \
-  --calib ../STAR096_take2/2025_08_10/calibration_LCO25b_setting4_HIRES-Y100 \
-  --out ../outputs/decanter_hrccs_inputs/star096b_take2 \
-  --jobs 8 \
-  --wavecal auto \
-  --diagnostic-pdf
-
-# STAR-025b (HIRES-Y -> auto selects hybrid_refit)
-python reduce.py \
-  --frames ../STAR025 \
-  --listfile ../STAR025/STAR025.txt \
-  --calib ../STAR025/2025_02_13/calibration_LCO25a_setting4_HIRES-Y100 \
-  --out ../outputs/decanter_hrccs_inputs/star025b \
-  --jobs 8 \
-  --wavecal auto \
-  --diagnostic-pdf
-```
-
-Use a new, empty `--out` directory for each run. `--overwrite` permits reuse
-of a non-empty directory, but a fresh directory is safer for a science run.
-After each reduction, confirm that the output root contains all of:
-
-```text
-warp_alignment.npz
-wavecal_solution.npz
-telluric_transmission.npz
-wavecal_diagnostics.pdf       # only when --diagnostic-pdf was requested
-```
-
-The telluric product is essential for the configured downstream mask. If it is
-absent, HRCCS warns and continues without masking telluric pixels; do not use
-such a run as the production result.
-
-Three matching HRCCS configurations are provided. Run them independently:
-
-```bash
-decanter-hrccs examples/hrccs/star096b_take1.toml
-decanter-hrccs examples/hrccs/star096b_take2.toml
-decanter-hrccs examples/hrccs/star025b.toml
-```
-
-The STAR-096b configurations share the same literature system parameters but
-have different Decanter input and HRCCS output directories. The STAR-025b
-configuration adopts the published system solution used by the local
-STAR-025b notebook. Before a definitive run, review the species list, cloud-top
-pressure, ephemeris, stellar systemic velocity, searched grids, and number of
-null realizations. Five nulls are suitable only for an end-to-end smoke test;
-a false-alarm probability intended for scientific interpretation needs many
-more realizations.
-
-The downstream HRCCS pipeline now uses the minimal-processing notebook method
-by default for every target: linear uncentered SVD of the flux cube, an exact
-SVD refit of the template injected multiplicatively into the low-rank scaling
-cube, fixed-interior Pearson CCFs, and equal-order summation. The
-`absolute_depth` template includes wavelength-dependent continuum opacity; the
-SVD removes its constant component.
-
-The STAR-57b notebook-matching validation profile is also included:
-
-```bash
-decanter-hrccs examples/hrccs/star57b_matched_validation.toml
-```
-
-The earlier projected-log implementation remains available only as an explicit
-legacy/experimental configuration (`analysis_mode = "projected_log"`,
-`template_signal = "differential"`, and `order_combination = "information"`);
-it is not used by the standard examples or by default API calls.
-
-`decanter.combine(series)` detects the per-exposure physical WCS differences
-and resamples onto the first reduction's corrected grid before stacking.
