@@ -2,11 +2,11 @@ output_dir = "hrccs_output/star025b"
 show_progress = true
 
 [input]
-decanter_dir = "../outputs/decanter_iterative/star025b"
+decanter_dir = "../outputs/decanter_final/star025b"
 
 [system]
 # Made-up numbers: put in those of your planet.
-# From the literature, matching the local STAR-025b notebook.
+# From the literature
 planet_name = "STAR-025 b"
 observation_type = "transit"
 period_days = 3.0
@@ -23,7 +23,6 @@ equilibrium_temperature_k = 1500.0
 metallicity_dex = 0.0
 
 [atmosphere]
-# Start with H2O; add supported HITRAN molecules or Kurucz atomic species.
 species = ["H2O", "CrH", "FeH"]
 cloud_top_pressure_bar = 0.03
 cache_dir = "~/.cache/decanter/hrccs"
