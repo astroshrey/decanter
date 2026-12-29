@@ -5,8 +5,7 @@ from __future__ import annotations
 import pytest
 from astropy.io import fits
 
-from decanter import Calibration, CalibrationMismatch
-from decanter.calib import InstrumentConfig
+from decanter.calib import Calibration, CalibrationMismatch, InstrumentConfig
 
 
 def _hdr(mode="WIDE", slit="100", setting="4", period="LCO24b"):
@@ -19,27 +18,20 @@ def test_instrument_config_from_header_and_tag():
     cfg = InstrumentConfig.from_header(_hdr("HIRES-J", "100", "3", "LCO26a"))
     assert (cfg.mode, cfg.slit, cfg.setting, cfg.period) == \
            ("HIRES-J", "100", "3", "LCO26a")
-    assert cfg.tag == "HIRES-J100_setting3"
+    assert cfg.tag == "LCO26a_setting3_HIRES-J100"
 
 
 def test_instrument_config_missing_keywords():
     assert InstrumentConfig.from_header(fits.Header()).mode == "?"
 
 
-def test_matches_ignores_period():
-    a = InstrumentConfig.from_header(_hdr(period="LCO24b"))
-    b = InstrumentConfig.from_header(_hdr(period="LCO25a"))  # different run
-    assert a.matches(b)
-
-
-@pytest.mark.parametrize("mode,slit,setting", [
-    ("HIRES-Y", "100", "4"),   # wrong mode
-    ("WIDE", "200", "4"),      # wrong slit
-    ("WIDE", "100", "2"),      # wrong setting
+@pytest.mark.parametrize("other", [
+    dict(mode="HIRES-Y"), dict(slit="200"), dict(setting="2"), dict(period="LCO25a"),
 ])
-def test_matches_rejects_differences(mode, slit, setting):
-    base = InstrumentConfig.from_header(_hdr("WIDE", "100", "4"))
-    assert not base.matches(InstrumentConfig.from_header(_hdr(mode, slit, setting)))
+def test_matches_rejects_differences(other):
+    base = InstrumentConfig.from_header(_hdr())
+    assert base.matches(InstrumentConfig.from_header(_hdr()))
+    assert not base.matches(InstrumentConfig.from_header(_hdr(**other)))
 
 
 def _calib(instrument):
@@ -55,7 +47,7 @@ def _calib(instrument):
 def test_assert_matches_passes_and_raises():
     cfg = InstrumentConfig.from_header(_hdr("WIDE", "100", "4"))
     _calib(cfg).assert_matches(_hdr("WIDE", "100", "4"))  # no raise
-    with pytest.raises(CalibrationMismatch, match="wrong mode"):
+    with pytest.raises(CalibrationMismatch, match="wrong run, setting, mode"):
         _calib(cfg).assert_matches(_hdr("HIRES-Y", "100", "2"))
 
 

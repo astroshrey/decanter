@@ -4,12 +4,10 @@ WARP equivalent: ``warp/aperture.py:apertureSet`` class (lines 12-149 for
 the public API; lines 240-300 for the inner ``aperture`` class).
 
 An :class:`ApertureSet` carries every echelle order's trace polynomial
-plus 2D masking helpers (`apmask_array`, `slitcoord_array`) consumed by
-s02 (cosmic ray), s03 (apscatter), s06 (transform_cut), s08 (extract_1d).
+plus 2D masking helpers (`apmask_array`, `slitcoord_array`).
 
-Phase 1 always loads the set from a WARP ``database/ap*`` file via
-:func:`decanter.io.apdb.parse` — we don't re-derive traces (see
-PLAN_FULL.md §Validation binding constraint).
+The set is loaded from a WARP ``database/ap*`` file via
+:func:`decanter.io.apdb.parse`.
 """
 
 from __future__ import annotations
@@ -86,9 +84,9 @@ class Aperture:
         outside that range the polynomial can swing wildly. IRAF's
         ``ap_extract`` (and every other apall consumer) clamps to the
         endpoints, effectively treating the trace as a constant beyond
-        the fit range. Use this for s08 extraction; use
-        :attr:`trace_x` for s02 mask construction (WARP's
-        ``apmaskArray`` extrapolates).
+        the fit range. This is the trace of WARP's extraction;
+        :attr:`trace_x` is that of its masks (WARP's ``apmaskArray``
+        extrapolates).
         """
         y = np.arange(1, self.array_length + 1, dtype=np.float64)
         y_clamped = np.clip(y, self.entry.y_min, self.entry.y_max)

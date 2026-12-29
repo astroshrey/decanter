@@ -65,3 +65,6 @@ docs/_build/
 
 # bundled per-mode aperture reference templates (small, needed at runtime)
 !decanter/calib/reference_data/*.npz
+
+# water table of calibration step seven (53 kB, needed at runtime)
+!decanter/data/c7_water.fits.gz

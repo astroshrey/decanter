@@ -1,55 +1,30 @@
-"""decanter — a pure-Python port of WARP for WINERED echelle reductions.
+"""decanter: WINERED echelle spectra from raw frames, in JAX.
 
-User-facing API:
+One call takes raw frames to wavelength-calibrated spectra::
 
-    decanter.reduce(obj, calib, *, sky=None, mode="default", workdir=None, ...)
-        Single-frame reduction. Returns a :class:`Reduction` with
-        per-(fsr_cut, order) calibrated 1D spectra. Composes
-        :mod:`decanter.image2d` → :mod:`decanter.rectify` →
-        :mod:`decanter.extract` → :mod:`decanter.wavelength`. No
-        cross-frame waveshift (waveshift is relative across frames
-        and meaningless for a single frame).
+    import decanter
 
-    decanter.reduce_many(pairs, calib, *, mode="default", ...)
-        Reduce a list of frame pairs and align them with WARP's cross-frame
-        wavelength shift.
+    redux = decanter.reduce(files)
+    redux.wavelength[163], redux.flux[163]  # one order, [frame, row]: Angstrom, photoelectrons
 
-    decanter.combine(...)
-        SNR-weighted stack of aligned reductions (e.g. an out-of-transit
-        template).
-
-    decanter.reduce_to_warp_tree(listfile, raw_dir, calib, dest_dir, ...)
-        Reduce a whole night/listfile WARP's way (frame numbering, WARP-exact
-        cross-frame waveshift) and write WARP's on-disk layout, so every
-        downstream consumer of ``reductions/<testname>/`` works unchanged.
-
-    decanter.Calibration.from_dir(reduc_root)
-        Auto-discover all calibration paths from a calibration set or a
-        WARP reduction root (a root also loads frame NO1's aperture DBs,
-        which lock extraction to NO1's trace; it warns when it does).
-
+``files`` is a list of frames, a list file or a single frame. The calibration set
+that their headers name is fetched from the site of the WINERED team, calibrated
+once and kept in ``decanter.CACHE``. The steps themselves are in :mod:`decanter.v2`.
 """
 
-__version__ = "1.1.1"
+__version__ = "2.0.0"
 
-from decanter._reduction import Intermediates, OrderSpectrum, Reduction
-from decanter.api import TransitSeries, combine, reduce, reduce_many
-from decanter.calib import Calibration, CalibrationMismatch, InstrumentConfig
-from decanter.config import Config
-from decanter.warptree import WarpTree, reduce_to_warp_tree
+from decanter.v2.noise import covariance, error_of_sum
+from decanter.v2.pairing import pair_frames
+from decanter.v2.pipeline import CACHE, Reduction, calibrate, reduce, reduce_frame
 
 __all__ = [
-    "Calibration",
-    "CalibrationMismatch",
-    "Config",
-    "InstrumentConfig",
-    "Intermediates",
-    "OrderSpectrum",
+    "CACHE",
     "Reduction",
-    "TransitSeries",
-    "combine",
+    "calibrate",
+    "covariance",
+    "error_of_sum",
+    "pair_frames",
     "reduce",
-    "reduce_many",
-    "reduce_to_warp_tree",
-    "WarpTree",
+    "reduce_frame",
 ]

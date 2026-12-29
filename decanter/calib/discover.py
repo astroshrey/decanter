@@ -3,12 +3,12 @@
 A typical decanter/WARP reduction directory contains a
 ``calibration_data/input_files.txt`` that lists the calibration FITS
 files (flat, mask, comp, aperture-database name, aptrans name) used.
-:class:`decanter.Calibration` is the in-memory dataclass that bundles
+:class:`decanter.calib.Calibration` is the in-memory dataclass that bundles
 those paths together so callers don't thread 7 kwargs through every
 task function.
 
-Eventually decanter will compute these calibrations itself; for Phase 1
-we read the WARP-supplied set.
+decanter can also make the calibration itself, from the raw lamp frames of
+a night (:func:`decanter.calibrate`); this module reads a set WARP made.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from astropy.io import fits as _afits
 from .._localpaths import CAL_DATA_ROOTS as _CAL_DATA_ROOTS
 from ..io import headers as _headers
 
-# The FSR wavelength-bound table (stage 13) is shipped with the package so a
+# The FSR wavelength-bound table is shipped with the package so a
 # reduction works out of the box; overridable per-call via ``fsr_table``.
 _BUNDLED_FSR_TABLE = Path(__file__).resolve().parent.parent / "data" \
     / "FSR_winered_20190610.txt"
@@ -50,16 +50,16 @@ class InstrumentConfig:
     """The WINERED configuration a frame or calibration set was taken in.
 
     Determined by the ``INSTMODE`` / ``SLIT`` / ``SETTING`` FITS keywords,
-    which together fix the echelle geometry and wavelength solution. A
-    calibration set is only valid for science frames sharing these three.
-    ``period`` (the LCO run, e.g. ``LCO24b``) is provenance only — a set from
-    an adjacent run with the same mode/slit/setting is still usable.
+    which together with ``PERIOD`` (the LCO run, e.g. ``LCO24b``) fix the
+    echelle geometry and wavelength solution. A calibration set is only valid
+    for science frames sharing all four: settings are counted anew in every
+    run, and the orders move by up to 18 pixels from run to run in HIRES-Y.
     """
 
     mode: str      # INSTMODE, e.g. "HIRES-Y", "HIRES-J", "WIDE"
     slit: str      # SLIT, e.g. "100", "140", "200"
     setting: str   # SETTING, e.g. "2", "4"
-    period: str    # PERIOD, e.g. "LCO24b" (provenance, not part of identity)
+    period: str    # PERIOD, e.g. "LCO24b"
 
     @classmethod
     def from_header(cls, header) -> InstrumentConfig:
@@ -71,13 +71,12 @@ class InstrumentConfig:
 
     @property
     def tag(self) -> str:
-        """Compact identity string, e.g. ``WIDE100_setting4``."""
-        return f"{self.mode}{self.slit}_setting{self.setting}"
+        """Compact identity string, e.g. ``LCO24b_setting4_WIDE100``."""
+        return f"{self.period}_setting{self.setting}_{self.mode}{self.slit}"
 
     def matches(self, other: InstrumentConfig) -> bool:
-        """True if mode, slit and setting agree (period is ignored)."""
-        return (self.mode, self.slit, self.setting) == \
-               (other.mode, other.slit, other.setting)
+        """True if run, setting, mode and slit agree."""
+        return self == other
 
 
 @dataclass(frozen=True)
@@ -89,28 +88,27 @@ class Calibration:
         static_bp_mask: pre-built static bad-pixel mask FITS.
         apdb_multihole: aperture database for the multihole reference
             (multi-order trace).
-        apdb_apsc: aperture database used by s03 (apscatter) — typically
-            the flat-field aperture set.
+        apdb_apsc: aperture database of WARP's scattered-light fit
+            (apscatter) — typically the flat-field aperture set.
         comp: comp-lamp FITS used to derive the dispersion solution.
-        fc_dir: directory holding the ``fc<aptransname>`` files for s06.
+        fc_dir: directory holding the ``fc<aptransname>`` files, the
+            surfaces of WARP's rectification.
         fc_refname: basename for the ``fc<refname>`` family (no ``fc`` prefix).
-        id_dir: directory holding the ``id<comp>`` dispersion files for s12
+        id_dir: directory holding the ``id<comp>`` dispersion files
             (commonly the same as ``fc_dir``).
         id_refname: basename for the ``id<refname>`` family (no ``id`` prefix).
-        fsr_table: path to the FSR wavelength-bound table (s13).
+        fsr_table: path to the FSR wavelength-bound table.
         ref_trans_apdbs: per-order multihole *trans* reference aperture DBs
             (``ap{aptrans}_{m}trans``), a standard calibration product. These
             give the rectified-strip reference trace and the wide multihole
             slit window that WARP's ``centersearch_fortrans`` measures the
-            per-frame stellar shift against — the WARP-independent extraction
-            path uses them.
+            per-frame stellar shift against. decanter v2 does not read them.
         trans_apdbs: optional per-order WARP-supplied *per-frame* trans
             aperture DBs (``ap*_NO{i}_sscfm_m{m}trans``, a reduction output,
-            not a calibration product). When present, 1D extraction is locked
-            to WARP's exact per-frame trace for bit-parity benches.
-            :meth:`from_dir` on a reduction root fills it with frame NO1's
-            DBs (and warns, :class:`LockedAperturesWarning`): that locks
-            every frame to NO1's trace.
+            not a calibration product). decanter v1.1.1 locked its extraction
+            to them; decanter v2 does not read them. :meth:`from_dir` on a
+            reduction root fills it with frame NO1's DBs (and warns,
+            :class:`LockedAperturesWarning`).
         instrument: the mode/slit/setting this set was taken in (read from
             the comp FITS header), or None if it could not be determined.
             Used by :meth:`assert_matches` to reject mismatched science data.
@@ -134,7 +132,7 @@ class Calibration:
         """Raise :class:`CalibrationMismatch` if this set does not match a frame.
 
         Compares the calibration's own instrument config against the science
-        frame's ``INSTMODE`` / ``SLIT`` / ``SETTING``. No-op if either config
+        frame's ``PERIOD`` / ``SETTING`` / ``INSTMODE`` / ``SLIT``. No-op if either config
         is unavailable (e.g. an in-memory frame with no header, or a
         hand-built Calibration with ``instrument=None``).
         """
@@ -146,7 +144,7 @@ class Calibration:
         if not self.instrument.matches(frame):
             raise CalibrationMismatch(
                 f"calibration set is {self.instrument.tag} but the science "
-                f"frame is {frame.tag} — wrong mode, slit, or grating setting. "
+                f"frame is {frame.tag} — wrong run, setting, mode or slit. "
                 f"(calib comp: {self.comp.name})")
 
     @classmethod

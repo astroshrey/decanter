@@ -1,0 +1,195 @@
+decanter v2
+===========
+
+The reduction in JAX, one function per step. Each step is a pure function of
+arrays, and the file a step writes carries the step's label: ``_s1`` to
+``_s10`` for the science steps, ``_c1`` to ``_c7`` for the calibration steps and
+``_r1`` and ``_r2`` for the two that go before both, on the raw frames.
+
+.. automodule:: decanter.v2
+   :no-members:
+
+All steps at once
+-----------------
+
+.. automodule:: decanter.v2.pipeline
+   :no-members:
+
+.. autofunction:: decanter.reduce
+
+.. autoclass:: decanter.Reduction
+   :members:
+
+.. autofunction:: decanter.calibrate
+
+.. autofunction:: decanter.calib.website.find_set
+
+.. autodata:: decanter.v2.pipeline.CACHE
+   :no-value:
+
+The sky frame of each frame
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.pair_frames
+
+One frame, by hand
+~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.reduce_frame
+
+Photoelectrons and the blaze
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.photoelectrons.blaze
+
+The error of a sum, and the covariance
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.error_of_sum
+
+.. autofunction:: decanter.covariance
+
+.. autofunction:: decanter.v2.shared_noise
+
+From the command line
+~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: decanter.v2.night
+   :no-members:
+
+Raw-frame steps
+---------------
+
+Step one: nonlinearity (``_r1``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.nonlinearity
+
+Step two: persistence (``_r2``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.persistence
+
+.. autofunction:: decanter.v2.r2_persistence.trap_map
+
+.. autofunction:: decanter.v2.r2_persistence.light_times
+
+The night that step two follows
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.replay.replayed
+
+.. autofunction:: decanter.v2.replay.night_of
+
+The traps under a star, from its own afterglow
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.afterglow.strength
+
+.. autofunction:: decanter.v2.afterglow.look
+
+Science steps
+-------------
+
+Step one: sky subtraction (``_s1``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.sky_subtraction
+
+.. autofunction:: decanter.v2.s1_sky_subtraction.sky_scale
+
+Step two: cosmic ray mask (``_s2``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.cosmic_ray_mask
+
+Step three: scattered light (``_s3``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.scattered_light
+
+Step four: flat field (``_s4``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.flat_field
+
+Step five: bad pixels (``_s5``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.bad_pixels
+
+Step six: rectification (``_s6``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.rectification
+
+Step seven: aperture (``_s7``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.aperture
+
+Step eight: optimal extraction (``_s8``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.optimal_extraction
+
+Step nine: wavelength calibration (``_s9``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.wavelength_calibration
+
+Step ten: order trimming (``_s10``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.order_trimming
+
+Calibration steps
+-----------------
+
+Step one: frame combination (``_c1``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.frame_combination
+
+Step two: order trace (``_c2``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.order_trace
+
+Step three: bad pixel map (``_c3``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.bad_pixel_map
+
+Step four: master flat (``_c4``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.master_flat
+
+Step five: rectification map (``_c5``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.rectification_map
+
+.. autofunction:: decanter.v2.archive.read_archive
+
+Step six: wavelength solution (``_c6``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.wavelength_solution
+
+.. autofunction:: decanter.v2.archive.read_archive_lamp
+
+Step seven: dry flat (``_c7``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: decanter.v2.dry_flat
+
+Step files
+----------
+
+.. autofunction:: decanter.v2.io.write_step
+
+.. autofunction:: decanter.v2.io.read_step
+
+.. autofunction:: decanter.v2.io.read_image

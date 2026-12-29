@@ -2,7 +2,7 @@
 
 Source files: ``warp/FSR/FSR_winered_*.txt`` (one row per echelle order
 per WINERED mode, columns: ``order``, ``lambda_min``, ``lambda_max`` in
-vacuum Å). Used by stage 13 to clip each order to its FSR.
+vacuum Å). Step ten, ``order_trimming``, cuts each order to it.
 """
 
 from __future__ import annotations

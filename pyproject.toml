@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "decanter"
-version = "1.1.1"
-description = "Pure-Python reduction pipeline for WINERED echelle spectra."
+dynamic = ["version"]
+description = "WINERED echelle spectra from raw frames, in JAX."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -25,7 +25,6 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "astropy>=5.3",
-    "matplotlib>=3.7",
     "jax>=0.4",
     "jaxlib>=0.4",
 ]
@@ -36,11 +35,7 @@ dev = [
     "pytest-cov>=4.1",
     "ruff>=0.1",
     "mypy>=1.5",
-]
-# mode="warp" runs its rectification on the Apple GPU when mlx is installed
-# (NumPy otherwise; the output is the same).
-mlx = [
-    "mlx>=0.25; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "matplotlib>=3.7",  # the tests draw one plot per step
 ]
 docs = [
     "sphinx>=7",
@@ -54,15 +49,15 @@ Repository = "https://github.com/astroshrey/decanter"
 include = ["decanter*"]
 exclude = ["tests*", "spikes*"]
 
+[tool.setuptools.dynamic]
+version = { attr = "decanter.__version__" }
+
 [tool.setuptools.package-data]
-decanter = ["data/*.txt", "calib/reference_data/*.npz"]
+decanter = ["data/*.txt", "data/*.fits.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra -q --strict-markers"
-markers = [
-    "regression: parity test against a reference WARP reduction (slow, requires data)",
-]
 
 [tool.ruff]
 line-length = 100

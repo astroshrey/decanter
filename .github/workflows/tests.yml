@@ -2,7 +2,7 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   pull_request:
 
 jobs:
@@ -14,9 +14,14 @@ jobs:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # with the tag v1.1.1, which the reference package is built from
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: pytest tests/unit -m "not regression" -q
+      # there are no WINERED frames here: the tests that need them skip
+      - run: echo "WINERED_ROOT=$RUNNER_TEMP/winered" >> "$GITHUB_ENV"
+      - run: python -m tests.v2.v111
+      - run: pytest tests -q

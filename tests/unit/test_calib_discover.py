@@ -7,10 +7,10 @@ import pytest
 
 from decanter.calib import Calibration, LockedAperturesWarning
 from decanter.calib.discover import _parse_input_files
-from decanter._localpaths import WINERED_ROOT
+from tests.v2 import cases
 
 # Live reduction reference; tests autoskip if absent so CI can run anywhere.
-_STAR096_REDUC = WINERED_ROOT / "reductions" / "STAR096_decanterref"
+_REDUCTION = cases.SCIENCE["quick_Y"].tree()
 
 
 def test_parse_input_files_minimal(tmp_path):
@@ -44,14 +44,14 @@ def test_parse_input_files_skips_blank_and_commentless_lines(tmp_path):
 
 
 @pytest.mark.skipif(
-    not _STAR096_REDUC.is_dir(),
-    reason="STAR096_decanterref reduction not available",
+    not _REDUCTION.is_dir(),
+    reason="reference reduction not available",
 )
-def test_from_dir_resolves_star096_decanterref():
+def test_from_dir_resolves_a_reduction():
     """``Calibration.from_dir`` on the live reference reduction returns
     paths to every calibration file plus the per-order trans aperture DBs."""
     with pytest.warns(LockedAperturesWarning, match="EVERY frame on NO1"):
-        calib = Calibration.from_dir(_STAR096_REDUC)
+        calib = Calibration.from_dir(_REDUCTION)
     # Every primary path should exist on disk.
     for attr in ("flat", "static_bp_mask", "apdb_multihole", "apdb_apsc",
                  "comp", "fc_dir", "id_dir", "fsr_table"):
@@ -68,13 +68,13 @@ def test_from_dir_resolves_star096_decanterref():
 
 
 @pytest.mark.skipif(
-    not _STAR096_REDUC.is_dir(),
-    reason="STAR096_decanterref reduction not available",
+    not _REDUCTION.is_dir(),
+    reason="reference reduction not available",
 )
 def test_from_dir_is_frozen():
     """Calibration is frozen — mutating raises FrozenInstanceError."""
     import dataclasses
-    calib = Calibration.from_dir(_STAR096_REDUC)
+    calib = Calibration.from_dir(_REDUCTION)
     with pytest.raises(dataclasses.FrozenInstanceError):
         calib.flat = Path("/dev/null")
 

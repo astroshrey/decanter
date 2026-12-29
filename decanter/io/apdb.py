@@ -2,9 +2,8 @@
 
 These files encode the per-order aperture trace polynomials (Chebyshev
 or Legendre), aperture extents (``low``, ``high``), and background
-sample regions (e.g. ``"-22:-12,8:18"``). decanter Phase 1 loads them
-directly rather than re-deriving traces from data — see PLAN_FULL.md
-§Validation binding constraint.
+sample regions (e.g. ``"-22:-12,8:18"``). decanter reads them when it is
+given a WARP calibration set.
 
 WARP equivalent: ``warp/aperture.py:apertureSet.__init__`` (lines 13-77).
 

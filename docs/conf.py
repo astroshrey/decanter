@@ -7,16 +7,12 @@ Builds on Read the Docs (see ``.readthedocs.yaml``) or locally with::
 """
 from __future__ import annotations
 
-import importlib.metadata
+import decanter
 
 project = "decanter"
 author = "Shreyas Vissapragada"
 copyright = "2026, Shreyas Vissapragada"
-try:
-    release = importlib.metadata.version("decanter")
-except importlib.metadata.PackageNotFoundError:  # not installed (e.g. bare checkout)
-    release = "1.1.1"
-version = release
+release = version = decanter.__version__
 
 extensions = [
     "sphinx.ext.autodoc",       # pull docstrings from the source

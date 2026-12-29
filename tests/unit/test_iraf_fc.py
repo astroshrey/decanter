@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from decanter.io.iraf_fc import FUNCTION_CHEBYSHEV, FcSurface, evaluate, parse
-from decanter._localpaths import WINERED_ROOT
+from tests.v2 import cases
 
 
 @pytest.fixture
@@ -83,7 +83,7 @@ def test_evaluate_at_corners(synthetic_fc_file: Path) -> None:
 def test_evaluate_real_warp_fc() -> None:
     """The real ``fcmultihole_HIRES-Y100_20250806_163`` file parses and evaluates."""
     fc_path = (
-        WINERED_ROOT / "reductions" / "STAR096" / "calibration_data"
+        cases.DEVELOPMENT["Y6"].tree() / "calibration_data"
         / "database" / "fcmultihole_HIRES-Y100_20250806_163"
     )
     if not fc_path.exists():
